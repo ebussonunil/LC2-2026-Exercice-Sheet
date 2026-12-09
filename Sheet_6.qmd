@@ -1,0 +1,36 @@
+---
+title: "Life Contingencies II — Sheet 6"
+subtitle: "Multiple decrement models"
+author: "Emilien BUSSON"
+lang: en
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    pdf-engine: xelatex
+    mainfont: "Latin Modern Roman"
+    sansfont: "Latin Modern Sans"
+    monofont: "Latin Modern Mono"
+    mathfont: "Latin Modern Math"
+---
+
+This document contains my work for the LC2 Exercise Sheet 6. The [public repository on GitHub](https://github.com/ebussonunil/LC2-2026-Exercice-Sheet) contains the source files.
+
+{{< include exercise-6-1.qmd >}}
+
+{{< include exercise-6-2.qmd >}}
+
+{{< include exercise-6-3.qmd >}}
+
+# Use of AI
+
+I asked VS Code's Copilot the following question: "What did we discuss? How did you helped me? Write as if you're answering yourself". Its answer was:
+
+"I helped you work through the multiple-decrement model in Exercise 6.2,
+including the total intensity, survival probabilities, and the probabilities
+of transfer, death, and remaining in service. We discussed how to distinguish
+conditional probabilities from probabilities for a new recruit, how to
+evaluate the integrals numerically with Python, and how to check the resulting
+values. I also helped format the mathematics and numbered lists, organize the
+exercises in Quarto source files, configure the PDF export with XeLaTeX and
+Latin Modern fonts, and troubleshoot LaTeX compilation and output settings."

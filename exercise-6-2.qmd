@@ -1,0 +1,155 @@
+# Exercise 6.2 — Multiple decrements in the army
+
+Members of the regular armed forces can leave active service (State 0) by
+transfer (State 1), resignation (State 2), or death (State 3). The transition
+intensities are
+
+$$
+\mu_x^{01}=0.001x,\qquad
+\mu_x^{02}=0.01,\qquad
+\mu_x^{03}=A+B c^x,
+$$
+
+where $A=0.001$, $B=0.0004$, and $c=1.07$. New recruits enter at exact
+age 25.
+
+## (a) Probabilities for a new recruit
+
+Calculate the probability that a new recruit:
+
+i. is transferred before age 27;
+ii. dies at age 27; and
+iii. remains in active service at age 28.
+
+**Answer**
+```{=latex}
+Total intensity to leave active service:
+\begin{align*}
+\mu_x^{(\tau)}&=\mu_x^{01}+\mu_x^{02}+\mu_x^{03}
+\\
+&=0.011+0.001x+0.0004\cdot 1.07^x
+\end{align*}
+Probability to remain in active service for $t$ years at age $x$:
+\begin{align*}
+{}_tp_{x}^{(\tau)}&=\exp\left(-\int_{0}^{t} \mu_{x+s}^{(\tau)} ds\right)
+\\
+&=\exp\left(-\int_{0}^{t} \left(0.011+0.001(x+s)+0.0004\cdot 1.07^{x+s}\right)ds \right)
+\\
+&=\exp\left(-\left[(0.011+0.001x)s+0.0005s^2+\frac{0.0004}{\ln(1.07)}1.07^{x+s} \right]_{0}^{t}\right)
+\\
+&=\exp\left(\frac{0.0004}{\ln(1.07)}\left(1.07^{x}-1.07^{x+t}\right)-(0.011+0.001x)t-0.0005t^2\right)
+\\
+&=\exp\left(\frac{0.0004\cdot1.07^{x}}{\ln(1.07)}\left(1-1.07^t\right)-(0.011+0.001x)t-0.0005t^2\right)
+\end{align*}
+
+\begin{enumerate}
+\renewcommand{\labelenumi}{\roman{enumi}.}
+\item Probability of transfer before age 27
+\end{enumerate}
+\begin{align*}
+{}_2q_{25}^{01}&=\int_{0}^{2} \mu_{25+s}^{01} \cdot {}_sp_{25}^{(\tau)} ds\\
+{}_2q_{25}^{01}&=\int_{0}^{2} 0.001(25+s) \cdot \exp\left(\frac{0.0004\cdot1.07^{25}}{\ln(1.07)}\left(1-1.07^s\right)-0.036s-0.0005s^2\right)ds
+\end{align*}
+Because the integral $\int 0.001s\cdot \exp(1.07^s) ds$ is not elementary, we can use numerical integration to evaluate the integral that is ${}_2q_{25}^{01}$. Below is a Python program that calculates the probability of transfer before age 27:
+```
+```{python}
+from math import exp, log
+from scipy.integrate import quad
+
+def probability_active(s):
+    exponent = 0.0004 * 1.07**25 / log(1.07) * (1 - 1.07**s) - 0.036 * s - 0.0005 * s**2
+    return exp(exponent)
+
+def transfer_density(s):
+    return 0.001 * (25 + s) * probability_active(s)
+
+probability, error = quad(transfer_density, 0, 2)
+print(f"Probability of transfer before age 27: {probability:.10f}")
+```
+
+```{=latex}
+So the probability for a new recruit to be transferred before age 27, i.e. ${}_2q_{25}^{01}$, is approximately $0.0500017643$, or $5\%$.
+
+
+\begin{enumerate}
+\renewcommand{\labelenumi}{\roman{enumi}.}
+\setcounter{enumi}{1}
+\item Probability of death at age 27
+\end{enumerate}
+\begin{align*}
+{}_1q_{27}^{03}&=\int_{0}^{1} \mu_{27+s}^{03} \cdot {}_2p_{25}^{(\tau)} \cdot {}_sp_{27}^{(\tau)} ds
+\\
+&={}_2p_{25}^{(\tau)} \int_{0}^{1} 0.0004\cdot 1.07^{27+s} \cdot \exp\left(\frac{0.0004\cdot1.07^{27}}{\ln(1.07)}\left(1-1.07^s\right)-0.038s-0.0005s^2\right) ds
+\end{align*}
+Because the integral $\int 1.07^s\cdot \exp(s^2) ds$ is not elementary, we can use numerical integration to evaluate the integral that is ${}_1q_{27}^{03}$. Below is a Python program that calculates the probability of death at age 27:
+```
+```{python}
+from math import exp, log
+from scipy.integrate import quad
+
+def probability_active(age, duration):
+    exponent = (0.011 + 0.001 * age) * duration + 0.0005 * duration**2
+    exponent += 0.0004 * 1.07**age / log(1.07) * (1.07**duration - 1)
+    return exp(-exponent)
+
+def death_density(s):
+    return (0.001 + 0.0004 * 1.07**(27 + s)) * probability_active(27, s)
+
+conditional_death, error = quad(death_density, 0, 1)
+death_probability = probability_active(25, 2) * conditional_death
+print(f"Probability of death during age 27: {death_probability:.10f}")
+```
+```{=latex}
+So the probability for a new recruit to die at age 27, i.e. ${}_1q_{27}^{03}$, is approximately $0.0032343201$, or $0.32\%$.
+
+
+\begin{enumerate}
+\renewcommand{\labelenumi}{\roman{enumi}.}
+\setcounter{enumi}{2}
+\item Probability of remaining in active service at age 28
+\end{enumerate}
+\begin{align*}
+{}_3p_{25}^{00}&={}_3p_{25}^{(\tau)}
+\\
+&=\exp\left(\frac{0.0004\cdot1.07^{25}}{\ln(1.07)}\left(1-1.07^3\right)-(0.011+0.001\cdot 25)\cdot 3-0.0005\cdot 3^2\right)
+\\
+&\approx 0.8871679327
+\end{align*}
+So the probability for a new recruit to remain in active service at age 28, i.e. ${}_3p_{25}^{00}$, is approximately $0.8871679327$, or $88.7\%$.
+```
+
+
+## (b) Levy for transfer payments
+
+New recruits transferred within three years of joining receive a lump sum of
+10,000 CHF immediately on transfer. The payment is funded by a levy on all
+recruits still in active service on the first and second anniversaries of
+joining. At an effective annual interest rate of 6%, calculate the levy
+payable by a new recruit.
+
+**Answer**
+```{=latex}
+\textit{Let's first calculate the a.p.v. of the payment to determine then how much the levy payable should be set.}
+
+\medskip
+The a.p.v. of the payment (APV(P)) is given by:
+\begin{align*}
+APV(P)&=10000\cdot \int_{0}^{3} v^s \cdot \mu_{25+s}^{01} \cdot {}_sp_{25}^{(\tau)}ds
+\\
+&=10000\cdot \int_{0}^{3} \frac{1}{1.06^s} \cdot 0.001(25+s) \cdot \exp\left(\frac{0.0004\cdot1.07^{25}}{\ln(1.07)}\left(1-1.07^s\right)-(0.011+0.001\cdot 25)s-0.0005s^2\right)ds
+\end{align*}
+
+The levy is paid by all recruits still in active service on the first and second anniversaries of joining, i.e. at ages 26 and 27. The levy is calculated as follows:
+
+```
+
+## (c) Death in the elite force
+
+Transferred members enter an elite force. Its mortality intensity at age $x$
+is $1.5\mu_x^{03}$, with no other decrements. Calculate the probability
+that a new recruit to the regular armed forces dies before age 28 as a member
+of the elite force.
+
+**Answer**
+
+<!-- Show the transition and mortality calculation here. -->

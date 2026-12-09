@@ -1,0 +1,36 @@
+# Exercise 6.3 — Construction of a multiple decrement table
+
+The EVK2000 multiple-decrement table, available on Moodle, contains two causes
+of decrement: death as an active person (annual probability
+${}^{*}q_x^a$) and disability (annual probability ${}^{*}i_x$).
+
+## (a) Convert to single-decrement probabilities
+
+Extract the annual rates ${}^{*}q_x^a$ and ${}^{*}i_x$ from EVK2000 and
+translate them into their associated single-decrement probabilities
+$q_x^{\prime(a)}$ and $q_x^{\prime(i)}$.
+
+**Answer**
+
+<!-- Insert the extracted data, method, and converted rates here. -->
+
+## (b) Add early retirement and withdrawal
+
+Build a multiple-decrement table that adds early retirement and withdrawal to
+EVK2000. The associated single-decrement probabilities are:
+
+### Early retirement
+
+| Age $x$ | 55 | 56 | 57 | 58 | 59 | 60 | 61 | 62 | 63 | 64 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $q_x^{\prime(r)}$ | 0.05 | 0.07 | 0.10 | 0.13 | 0.17 | 0.19 | 0.21 | 0.34 | 0.45 | 1.0 |
+
+### Withdrawal
+
+| Age $x$ | 17–24 | 25–34 | 35–44 | 45–54 | 55–59 | 60 | 61 | 62 | 63 | 64 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $q_x^{\prime(w)}$ | 0.15 | 0.11 | 0.09 | 0.06 | 0.04 | 0.03 | 0.02 | 0.01 | 0.005 | 0.000 |
+
+**Answer**
+
+<!-- Describe the construction and include the completed table here. -->
