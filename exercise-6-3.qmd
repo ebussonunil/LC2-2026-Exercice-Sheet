@@ -12,7 +12,38 @@ $q_x^{\prime(a)}$ and $q_x^{\prime(i)}$.
 
 **Answer**
 
-<!-- Insert the extracted data, method, and converted rates here. -->
+```{=latex}
+Since the EVK2000 table provides annual dependent probabilities ($*q_x^a$ and $*i_x$) without intra-year distribution details, converting them into independent single-decrement probabilities ($*q_x^{\prime(a)}$ and $*q_x^{\prime(i)}$) requires a fractional age assumption.
+I chose the constand force of mortality assumption (A3 in the course notes), that states that for a decrement j at end of year ($t=1$), $q_y^{(j)} = 1 - \left(1 - q_y^{(\tau)}\right)^\frac{q_y^{(j)}}{q_y^{(\tau)}}$.
+We also know that $q_x^{(\tau)} = \sum_{j=1}^{n} q_x^{(j)} = *q_x^a + *i_x$ 
+Thus:
+\[
+\begin{aligned}
+q_x^{\prime(a)}&=1-\left(1-{}^{*}q_x^a-{}^{*}i_x\right)^{
+\frac{{}^{*}q_x^a}{{}^{*}q_x^a+{}^{*}i_x}}
+\\
+q_x^{\prime(i)}&=1-\left(1-{}^{*}q_x^a-{}^{*}i_x\right)^{
+\frac{{}^{*}i_x}{{}^{*}q_x^a+{}^{*}i_x}}.
+\end{aligned}
+\]
+The Python program below reads the columns from `EVK2000.xls` into separate arrays and calculates the single-decrement probabilities.
+```
+```{python}
+import pandas as pd
+
+table = pd.read_excel("EVK2000.xls", sheet_name="Sheet1", header=6)
+table = table.dropna(subset=["x"])
+
+x = table["x"].to_numpy(dtype=int)
+q_ax = table["*qax"].to_numpy()
+i_x = table["*ix"].to_numpy()
+q_ix = table["qix"].to_numpy()
+q_x = table["qx"].to_numpy()
+# blank cells are read as `nan`
+
+q_x_prime_a = 1 - (1 - q_ax - i_x) ** (q_ax / (q_ax + i_x))
+q_x_prime_i = 1 - (1 - q_ax - i_x) ** (i_x / (q_ax + i_x))
+```
 
 ## (b) Add early retirement and withdrawal
 
@@ -33,4 +64,62 @@ EVK2000. The associated single-decrement probabilities are:
 
 **Answer**
 
-<!-- Describe the construction and include the completed table here. -->
+```{=latex}
+Using the assumption of constant force of decrements and the single-decrement probabilities from part (a), we have for every decrement $j$ at age $x$:
+\begin{align*}
+q_x^{(j)}&= \frac{\mu_x^{(j)}}{\mu_x^{(\tau)}} \cdot q_x^{(\tau)}
+\\
+&= \frac{\ln\left(p'^{(j)}_x\right)}{\ln\left(p_x^{(\tau)}\right)} \cdot q_x^{(\tau)}
+\\
+&= \frac{\ln\left(1 - q'^{(j)}_x\right)}{\ln\left(p_x^{(\tau)}\right)} \cdot \left(1 - p_x^{(\tau)}\right)
+\end{align*}
+with $p_x^{(\tau)} = \prod_{k} \left(1 - q'^{(k)}_x\right) = \left(1 - q'^{(a)}_x\right)\left(1 - q'^{(i)}_x\right)\left(1 - q'^{(r)}_x\right)\left(1 - q'^{(w)}_x\right)$
+```
+The Python program below adds the retirement and withdrawal probabilities by age, then calculates the array of total probabilities of remaining active. It also builds the multiple-decrement table with the single-decrement probabilities for all four decrements.
+
+```{python}
+import numpy as np
+
+# create arrays with greather length than 94 (111-17) to enter the values more easily
+# (because x[0]=17), then I will delete the first 17 values
+q_x_prime_r = np.zeros(111)
+q_x_prime_r[55:65] = [0.05, 0.07, 0.10, 0.13, 0.17, 0.19, 0.21, 0.34, 0.45, 1.0]
+q_x_prime_r = q_x_prime_r[17:]
+
+
+q_x_prime_w = np.zeros(111)
+q_x_prime_w[17:25] = 0.15
+q_x_prime_w[25:35] = 0.11
+q_x_prime_w[35:45] = 0.09
+q_x_prime_w[45:55] = 0.06
+q_x_prime_w[55:60] = 0.04
+q_x_prime_w[60:65] = [0.03, 0.02, 0.01, 0.005, 0.000]
+q_x_prime_w = q_x_prime_w[17:]
+
+p_x_tau = (1 - q_x_prime_a)*(1 - q_x_prime_i)*(1 - q_x_prime_r)*(1 - q_x_prime_w)
+
+q_x_a = (1 - p_x_tau) * (np.log(1 - q_x_prime_a) / np.log(p_x_tau))
+q_x_i = (1 - p_x_tau) * (np.log(1 - q_x_prime_i) / np.log(p_x_tau))
+q_x_r = (1 - p_x_tau) * (np.log(1 - q_x_prime_r) / np.log(p_x_tau))
+q_x_w = (1 - p_x_tau) * (np.log(1 - q_x_prime_w) / np.log(p_x_tau))
+
+# At age 64 (position 64-17=47), q_x_prime_r = 1, hence p_x_tau = 0. In the limiting CFM,
+# retirement is certain, so q_x_r = 1 and q_x_a = q_x_i = q_x_w = 0.
+q_x_a[47] = 0
+q_x_i[47] = 0
+q_x_r[47] = 1
+q_x_w[47] = 0
+
+# values after age 64 are irrelevent
+multiple_decrement_table = pd.DataFrame({
+    "Age": x[x <= 64],
+    "q_x^(a)": q_x_a[x <= 64],
+    "q_x^(i)": q_x_i[x <= 64],
+    "q_x^(r)": q_x_r[x <= 64],
+    "q_x^(w)": q_x_w[x <= 64],
+    "p_x^(tau)": p_x_tau[x <= 64],
+})
+print(multiple_decrement_table.to_string(
+    index=False, na_rep="NaN", float_format=lambda value: f"{value:.6f}"
+))
+```

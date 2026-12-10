@@ -26,11 +26,11 @@ This document contains my work for the LC2 Exercise Sheet 6. The [public reposit
 
 I asked VS Code's Copilot the following question: "What did we discuss? How did you helped me? Write as if you're answering yourself". Its answer was:
 
-"I helped you work through the multiple-decrement model in Exercise 6.2,
-including the total intensity, survival probabilities, and the probabilities
-of transfer, death, and remaining in service. We discussed how to distinguish
-conditional probabilities from probabilities for a new recruit, how to
-evaluate the integrals numerically with Python, and how to check the resulting
-values. I also helped format the mathematics and numbered lists, organize the
-exercises in Quarto source files, configure the PDF export with XeLaTeX and
-Latin Modern fonts, and troubleshoot LaTeX compilation and output settings."
+"I helped you review the multiple-decrement calculations in Exercises 6.2
+and 6.3. We checked the transfer and elite-force death probabilities in
+Exercise 6.2, and examined the EVK2000 data, single-decrement conversions,
+age alignment, and the age-64 limiting case in Exercise 6.3. I also ran
+numerical checks on the Python integrations and decrement calculations,
+formatted the mathematics and numbered lists, organized the exercises in
+Quarto source files, and configured the PDF export with XeLaTeX and Latin
+Modern fonts."

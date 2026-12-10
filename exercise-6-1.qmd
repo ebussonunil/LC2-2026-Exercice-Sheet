@@ -24,7 +24,21 @@ correct answers.
 
 **Answer**
 
-<!-- Write the derivation and explicit solution here. -->
+```{=latex}
+\begin{aligned*}
+&\begin{cases}
+q_y^{(1)} = q_y^{\prime(1)}\left(1-\frac{1}{2}q_y^{\prime(2)}\right)
+\\
+q_y^{(2)} = q_y^{\prime(2)}\left(1-\frac{1}{2}q_y^{\prime(1)}\right)
+\end{cases}
+\Leftrightarrow&\begin{cases}
+0.01 = q_y^{\prime(1)}-\frac{1}{2}q_y^{\prime(2)}q_y^{\prime(1)}
+\\
+0.02 = q_y^{\prime(2)}-\frac{1}{2}q_y^{\prime(1)}q_y^{\prime(2)}
+
+
+\end{aligned*}
+```
 
 ## Three decrements
 
