@@ -23,21 +23,45 @@ show how the analysis determines whether there are zero, one, or multiple
 correct answers.
 
 **Answer**
-
 ```{=latex}
-\begin{aligned*}
-&\begin{cases}
+\begin{align*} &\begin{cases}
 q_y^{(1)} = q_y^{\prime(1)}\left(1-\frac{1}{2}q_y^{\prime(2)}\right)
 \\
 q_y^{(2)} = q_y^{\prime(2)}\left(1-\frac{1}{2}q_y^{\prime(1)}\right)
-\end{cases}
+\end{cases}\\
 \Leftrightarrow&\begin{cases}
 0.01 = q_y^{\prime(1)}-\frac{1}{2}q_y^{\prime(2)}q_y^{\prime(1)}
 \\
 0.02 = q_y^{\prime(2)}-\frac{1}{2}q_y^{\prime(1)}q_y^{\prime(2)}
-
-
-\end{aligned*}
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+0.01 = q_y^{\prime(1)}-\frac{1}{2}q_y^{\prime(2)}q_y^{\prime(1)}
+\\
+0.02-0.01 = q_y^{\prime(2)}-q_y^{\prime(1)}-\frac{1}{2}q_y^{\prime(1)}q_y^{\prime(2)}+\frac{1}{2}q_y^{\prime(2)}q_y^{\prime(1)}
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+0.01 = \left(q_y^{\prime(2)} - 0.01\right) - \frac{1}{2}q_y^{\prime(2)}\left(q_y^{\prime(2)} - 0.01\right)
+\\
+q_y^{\prime(1)} = q_y^{\prime(2)} + 0.01
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+0 = \left(q_y^{\prime(2)}\right)^2 - 1.99q_y^{\prime(2)} + 0.02
+\\
+q_y^{\prime(1)} = q_y^{\prime(2)} + 0.01
+\end{cases} \end{align*}
+Let $x_0$ and $x_1$ be the roots of the polynomial $x^2 - 1.99x + 0.02$. The discriminant is $\Delta = 3.9601 - 0.08 = 3.8801 > 0$, so there are two distinct real roots:
+\[
+x_0 = \frac{1.99 - \sqrt{3.8801}}{2} \approx 0.010102, \qquad
+x_1 = \frac{1.99 + \sqrt{3.8801}}{2} \approx 1.979898
+\]
+But because $q_y^{\prime(2)}$ is a probability, it must be between 0 and 1. Therefore, only $x_0 \approx 0.010102$ is a valid solution. The one correct answer to the system is thus:
+\[
+\Rightarrow\begin{cases}
+q_y^{\prime(2)} = 0.010102
+\\
+q_y^{\prime(1)} = 0.020102
+\end{cases}
+\]
 ```
 
 ## Three decrements
@@ -47,15 +71,9 @@ $q_{60}^{(3)}=0.03$, the equations are
 
 $$
 \begin{aligned}
-0.01 &= q_y^{\prime(1)}
-\left(1-\frac{1}{2}\left(q_y^{\prime(2)}+q_y^{\prime(3)}\right)
-+\frac{1}{3}q_y^{\prime(2)}q_y^{\prime(3)}\right),\\
-0.02 &= q_y^{\prime(2)}
-\left(1-\frac{1}{2}\left(q_y^{\prime(1)}+q_y^{\prime(3)}\right)
-+\frac{1}{3}q_y^{\prime(1)}q_y^{\prime(3)}\right),\\
-0.03 &= q_y^{\prime(3)}
-\left(1-\frac{1}{2}\left(q_y^{\prime(1)}+q_y^{\prime(2)}\right)
-+\frac{1}{3}q_y^{\prime(1)}q_y^{\prime(2)}\right).
+0.01 &= q_y^{\prime(1)}\left(1-\frac{1}{2}\left(q_y^{\prime(2)}+q_y^{\prime(3)}\right)+\frac{1}{3}q_y^{\prime(2)}q_y^{\prime(3)}\right),\\
+0.02 &= q_y^{\prime(2)}\left(1-\frac{1}{2}\left(q_y^{\prime(1)}+q_y^{\prime(3)}\right)+\frac{1}{3}q_y^{\prime(1)}q_y^{\prime(3)}\right),\\
+0.03 &= q_y^{\prime(3)}\left(1-\frac{1}{2}\left(q_y^{\prime(1)}+q_y^{\prime(2)}\right)+\frac{1}{3}q_y^{\prime(1)}q_y^{\prime(2)}\right).
 \end{aligned}
 $$
 
@@ -67,7 +85,27 @@ programming code.
 
 **Answer**
 
-<!-- Add the numerical results and reproducible code here. -->
+```{python}
+from math import sqrt
+from scipy.optimize import root
+
+def equations(s):
+    q_y_1, q_y_2, q_y_3 = s
+    eq1 = q_y_1 * (1 - 0.5*(q_y_2+q_y_3) + (1/3)*q_y_2*q_y_3) - 0.01
+    eq2 = q_y_2 * (1 - 0.5*(q_y_1+q_y_3) + (1/3)*q_y_1*q_y_3) - 0.02
+    eq3 = q_y_3 * (1 - 0.5*(q_y_1+q_y_2) + (1/3)*q_y_1*q_y_2) - 0.03
+    return [eq1, eq2, eq3]
+
+# Initial guesses needed for the /root/ function
+initial_guesses = [0.01, 0.02, 0.03]
+
+solution = root(equations, initial_guesses)
+q_y_1, q_y_2, q_y_3 = solution.x
+print("Numerical solution:")
+print(f"q'(1) = {q_y_1:.6f}")
+print(f"q'(2) = {q_y_2:.6f}")
+print(f"q'(3) = {q_y_3:.6f}")
+```
 
 ### (c) Comparison with the given probabilities
 
@@ -75,8 +113,14 @@ Explain why the values obtained are higher than
 $q_{60}^{(1)}=0.01$, $q_{60}^{(2)}=0.02$, and $q_{60}^{(3)}=0.03$.
 
 **Answer**
-
-<!-- Write the explanation here. -->
+```{=latex} 
+We have:
+\begin{align*}q_y^{\prime(1)}=0.01025885 &\geq 0.01 = q_y^{(1)}\\
+q_y^{\prime(2)}&=0.02041353 \geq 0.02 = q_y^{(2)}\\
+q_y^{\prime(3)}&=0.03046509 \geq 0.03 = q_y^{(3)}\\
+\end{align*}
+The single decrements $q_y^{\prime(1)}$, $q_y^{\prime(2)}$, and $q_y^{\prime(3)}$ are higher than their respective multiple decrement because a single decrement table disregard "competing risks", i.e. when we consider only one cause of death (or exit event) at a time, other causes of death (or exit events) can't prevent the first cause from occurring by happening instead to the same individual.
+```
 
 ### (d) Analytical solution and uniqueness
 
@@ -85,5 +129,99 @@ is unique and, if it is not, give another solution. Show the derivation in
 clear mathematical steps rather than relying on numerical output.
 
 **Answer**
+```{=latex}
+\begin{align*}
+&\begin{cases}
+0.01 = q_y^{\prime(1)} \left(1 - \frac{1}{2} \left(q_y^{\prime(2)} + q_y^{\prime(3)}\right) + \frac{1}{3} q_y^{\prime(2)} q_y^{\prime(3)}\right)\\
+0.02 = q_y^{\prime(2)} \left(1 - \frac{1}{2} \left(q_y^{\prime(1)} + q_y^{\prime(3)}\right) + \frac{1}{3} q_y^{\prime(1)} q_y^{\prime(3)}\right)\\
+0.03 = q_y^{\prime(3)} \left(1 - \frac{1}{2} \left(q_y^{\prime(1)} + q_y^{\prime(2)}\right) + \frac{1}{3} q_y^{\prime(1)} q_y^{\prime(2)}\right)
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+0.01 = q_y^{\prime(1)} - 0.5q_y^{\prime(1)}q_y^{\prime(2)} - 0.5q_y^{\prime(1)}q_y^{\prime(3)} + \frac{1}{3} q_y^{\prime(1)}q_y^{\prime(2)}q_y^{\prime(3)}\\
+0.02 = q_y^{\prime(2)} - 0.5q_y^{\prime(2)}q_y^{\prime(1)} - 0.5q_y^{\prime(2)}q_y^{\prime(3)} + \frac{1}{3} q_y^{\prime(2)}q_y^{\prime(1)}q_y^{\prime(3)}\\
+0.03 = q_y^{\prime(3)} - 0.5q_y^{\prime(3)}q_y^{\prime(1)} - 0.5q_y^{\prime(3)}q_y^{\prime(2)} + \frac{1}{3} q_y^{\prime(3)}q_y^{\prime(1)}q_y^{\prime(2)}
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+0.01-0.02 = q_y^{\prime(1)} - q_y^{\prime(2)} - 0.5q_y^{\prime(1)}q_y^{\prime(3)} + 0.5q_y^{\prime(2)}q_y^{\prime(3)}\\
+0.02-0.03 = q_y^{\prime(2)} - q_y^{\prime(3)} - 0.5q_y^{\prime(2)}q_y^{\prime(1)} + 0.5q_y^{\prime(3)}q_y^{\prime(1)}\\
+0.03 = q_y^{\prime(3)} - 0.5q_y^{\prime(3)}q_y^{\prime(1)} - 0.5q_y^{\prime(3)}q_y^{\prime(2)} + \frac{1}{3} q_y^{\prime(3)}q_y^{\prime(1)}q_y^{\prime(2)}
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+-0.01 = \left(q_y^{\prime(1)} - q_y^{\prime(2)}\right) \left(1 - 0.5q_y^{\prime(3)}\right)\\
+-0.01 = \left(q_y^{\prime(2)} - q_y^{\prime(3)}\right) \left(1 - 0.5q_y^{\prime(1)}\right)\\
+0.03 = q_y^{\prime(3)} - 0.5q_y^{\prime(3)}q_y^{\prime(1)} - 0.5q_y^{\prime(3)}q_y^{\prime(2)} + \frac{1}{3} q_y^{\prime(3)}q_y^{\prime(1)}q_y^{\prime(2)}
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+q_y^{\prime(2)} = q_y^{\prime(1)} + \frac{0.01}{1 - 0.5q_y^{\prime(3)}} \\
+q_y^{\prime(3)} = q_y^{\prime(2)} + \frac{0.01}{1 - 0.5q_y^{\prime(1)}} \\
+0.03 = q_y^{\prime(3)} - 0.5q_y^{\prime(3)}q_y^{\prime(1)} - 0.5q_y^{\prime(3)}q_y^{\prime(2)} + \frac{1}{3} q_y^{\prime(3)}q_y^{\prime(1)}q_y^{\prime(2)}
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+q_y^{\prime(2)} = q_y^{\prime(1)} + \frac{0.02}{2 - q_y^{\prime(3)}} \\
+q_y^{\prime(3)} = q_y^{\prime(2)} + \frac{0.02}{2 - q_y^{\prime(1)}} \\
+0.03 = q_y^{\prime(3)} - 0.5q_y^{\prime(3)}q_y^{\prime(1)} - 0.5q_y^{\prime(3)}q_y^{\prime(2)} + \frac{1}{3} q_y^{\prime(3)}q_y^{\prime(1)}q_y^{\prime(2)}
+\end{cases}
+\end{align*}
+AI help:
+\[\Rightarrow
+2500\left(q_y^{\prime(1)}\right)^6-17500\left(q_y^{\prime(1)}\right)^5+47502\left(q_y^{\prime(1)}\right)^4-60304\left(q_y^{\prime(1)}\right)^3+31193\left(q_y^{\prime(1)}\right)^2-1191q_y^{\prime(1)}+9=0
+\]
+This 6th degree polynomial has at most 6 roots.
 
-<!-- Write the derivation and uniqueness discussion here. -->
+Below is a Python program to identify its roots.
+```
+```{python}
+import numpy as np
+
+coefficients = [2500, -17500, 47502, -60304, 31193, -1191, 9]
+roots = np.roots(coefficients)
+
+print("Roots:")
+for i, root in enumerate(roots, 1):
+    print(f"a{i} = {root:.6f}")
+```
+```{=latex}
+We can see that the polynomial has 6 roots, but only two of them is a valid probability between 0 and 1. We will denote them as $a_0 = 0.030461$ and $a_1 = 0.010259$, and solve the system with these to find if they are right solutions.
+\begin{align*}
+&\begin{cases}
+q_y^{\prime(1)} = a_0 \\
+q_y^{\prime(2)} = a_0 - \frac{0.02}{2 - q_y^{\prime(3)}} \\
+q_y^{\prime(3)} = a_0 - \frac{0.02}{2 - q_y^{\prime(3)}} - \frac{0.02}{2 - a_0}
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+q_y^{\prime(1)} = 0.030461 \\
+q_y^{\prime(2)} = a_0 - \frac{0.02}{2 - q_y^{\prime(3)}} \\
+\frac{q_y^{\prime(3)}(2 - q_y^{\prime(3)}) + 0.02}{2 - q_y^{\prime(3)}} = 0.020413
+\end{cases}\\
+\Leftrightarrow&\begin{cases}
+q_y^{\prime(1)} = 0.030461 \\
+q_y^{\prime(2)} = 0.030461 - \frac{0.02}{2 - q_y^{\prime(3)}} \\
+\left(q_y^{\prime(3)}\right)^2 - 2.020413q_y^{\prime(3)} + 0.020826 = 0
+\end{cases}
+\end{align*}
+The polynomial of the third equation has two roots, 0.010259 and 2.010154, but only the first one is a valid probability. Therefore, we have:
+\begin{align*}&\begin{cases}
+q_y^{\prime(1)} = 0.030461 \\
+q_y^{\prime(2)} = 0.030461 - \frac{0.02}{2 - 0.010259} = 0.020413 \\
+q_y^{\prime(3)} = 0.010259
+\end{cases}
+\end{align*}
+which is the same solution as the one obtained numerically in part (b).
+
+Now let's solve the system with $a_1 = 0.010259$:
+\[
+\begin{cases}
+q_y^{\prime(1)} = 0.010259 \\
+q_y^{\prime(2)} = 0.010259 - \frac{0.02}{2 - q_y^{\prime(3)}} \\
+\left(q_y^{\prime(3)}\right)^2 - 2.000074q_y^{\prime(3)} + 0.02041488 = 0
+\end{cases}\\
+\]
+The polynomial of the third equation has two roots, 0.010259 and 2.010154, but only the first one is a valid probability. Therefore, we have:
+\[\begin{cases}
+q_y^{\prime(1)} = 0.010259 \\
+q_y^{\prime(2)} = 0.010259 - \frac{0.02}{2 - 0.010259} = 0.020413 \\
+q_y^{\prime(3)} = 0.010259
+\end{cases}
+\]
+So we have two valid solutions for the system.
+```

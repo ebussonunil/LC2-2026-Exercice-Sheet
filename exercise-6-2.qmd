@@ -79,7 +79,7 @@ So the probability for a new recruit to be transferred before age 27, i.e. ${}_2
 \begin{align*}
 {}_1q_{27}^{03}&=\int_{0}^{1} \mu_{27+s}^{03} \cdot {}_2p_{25}^{(\tau)} \cdot {}_sp_{27}^{(\tau)} ds
 \\
-&={}_2p_{25}^{(\tau)} \int_{0}^{1} 0.0004\cdot 1.07^{27+s} \cdot \exp\left(\frac{0.0004\cdot1.07^{27}}{\ln(1.07)}\left(1-1.07^s\right)-0.038s-0.0005s^2\right) ds
+&={}_2p_{25}^{(\tau)} \int_{0}^{1} \left(0.001+0.0004\cdot 1.07^{27+s}\right) \cdot \exp\left(\frac{0.0004\cdot1.07^{27}}{\ln(1.07)}\left(1-1.07^s\right)-0.038s-0.0005s^2\right) ds
 \end{align*}
 Because the integral $\int 1.07^s\cdot \exp(s^2) ds$ is not elementary, we can use numerical integration to evaluate the integral that is ${}_1q_{27}^{03}$. Below is a Python program that calculates the probability of death at age 27:
 ```
@@ -136,7 +136,7 @@ The a.p.v. of the payment (APV(P)) is given by:
 \begin{align*}
 APV(P)&=10000\cdot \int_{0}^{3} v^s \cdot \mu_{25+s}^{01} \cdot {}_sp_{25}^{(\tau)}ds
 \\
-&=10000\cdot \int_{0}^{3} \frac{1}{1.06^s} \cdot 0.001(25+s) \cdot \exp\left(\frac{0.0004\cdot1.07^{25}}{\ln(1.07)}\left(1-1.07^s\right)-(0.011+0.001\cdot 25)s-0.0005s^2\right)ds
+&=10000\cdot \int_{0}^{3} \frac{0.001(25+s)}{1.06^s} \cdot \exp\left(\frac{0.0004\cdot1.07^{25}}{\ln(1.07)}\left(1-1.07^s\right)-(0.011+0.001\cdot 25)s-0.0005s^2\right)ds
 \end{align*}
 To evaluate this integral, we can adapt the Python program from part (a) i. to include the discount factor $v^s$:
 ```
@@ -175,7 +175,7 @@ With the equivalence principle, we have $APV(P)=APV(L)$, which gives us:
 APV(P)=APV(L) \qquad \Leftrightarrow \qquad 687.31 \approx 1.730223L
 \\
 L\approx 397.24
-\end{align*}
+\]
 So the levy payable by a new recruit is approximately $397.24$ CHF.
 ```
 
@@ -203,9 +203,10 @@ So the probability ${}_{28-y}q_{y}^{Elite}$ is given by the combination of the p
 \begin{align*}
 {}_3q_{25}^{Elite}&= \int_{0}^{3} \mu_{25+y}^{01} \cdot {}_yp_{25}^{(\tau)} \cdot \left(1-\exp\left(- \int_{0}^{3-y} 1.5\mu_{25+y+s}^{03} ds\right)\right) dy
 \\
-&= \int_{0}^{3} 0.001(25+y) \cdot \exp\left(\frac{0.0004\cdot1.07^{25}}{\ln(1.07)}\left(1-1.07^y\right)-0.036y-0.0005y^2\right) \cdot \left(1-\exp\left(\frac{0.0006}{\ln(1.07)}\left(1.07^{25+y}-1.07^{28}\right)+0.0015(25+y)-0.042\right)\right) dy
+&= \int_{0}^{3} 0.001(25+y) \cdot \exp\left(\frac{0.0004\cdot1.07^{25}}{\ln(1.07)}\left(1-1.07^y\right)-0.036y-0.0005y^2\right) \\
+&\quad \cdot \left(1-\exp\left(\frac{0.0006}{\ln(1.07)}\left(1.07^{25+y}-1.07^{28}\right)+0.0015(25+y)-0.042\right)\right) dy
 \end{align*}
-Because this integral is definitely not elementary, we use numerical integration to evaluate it. Below is a Python program that calculates the probability of death before age 28 as a member of the elite force, adapted from the program in part (a) i.:
+Because this integral is $\textit{definitely}$ not elementary, we use numerical integration to evaluate it. Below is a Python program that calculates the probability of death before age 28 as a member of the elite force, adapted from the program in part (a) i.:
 ```
 ```{python}
 from math import exp, log
@@ -219,5 +220,6 @@ def integrand(y):
 
 result, _ = quad(integrand, 0, 3)
 print("The probability that a new recruit to the regular armed forces dies before")
-print(f"age 28 as a member of the elite force is approximately {result:.6f}, or {result * 100:.2f}%.")
+print(f"age 28 as a member of the elite force is approximately {result:.6f}")
 ```
+So the probability that a new recruit to the regular armed forces dies before age 28 as a member of the elite force is approximately $0.000586$, or $0.6\%$.

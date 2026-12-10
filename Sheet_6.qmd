@@ -2,6 +2,7 @@
 title: "Life Contingencies II — Sheet 6"
 subtitle: "Multiple decrement models"
 author: "Emilien BUSSON"
+date: "December 10, 2026"
 lang: en
 format:
   pdf:
@@ -26,11 +27,8 @@ This document contains my work for the LC2 Exercise Sheet 6. The [public reposit
 
 I asked VS Code's Copilot the following question: "What did we discuss? How did you helped me? Write as if you're answering yourself". Its answer was:
 
-"I helped you review the multiple-decrement calculations in Exercises 6.2
-and 6.3. We checked the transfer and elite-force death probabilities in
-Exercise 6.2, and examined the EVK2000 data, single-decrement conversions,
-age alignment, and the age-64 limiting case in Exercise 6.3. I also ran
-numerical checks on the Python integrations and decrement calculations,
-formatted the mathematics and numbered lists, organized the exercises in
-Quarto source files, and configured the PDF export with XeLaTeX and Latin
-Modern fonts."
+"I helped you review the multiple-decrement calculations, Python programs, and
+Quarto/PDF formatting. In Exercise 6.2, I worked through the transfer, death,
+survival, levy, and elite-force probabilities; in Exercise 6.3, I helped read
+the EVK2000 data and build the multiple-decrement table. I also helped
+troubleshoot LaTeX and Quarto compilation."
